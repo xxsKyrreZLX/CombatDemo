@@ -1,0 +1,795 @@
+<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8"/><title>Demo说明和设计文档</title><style>
+/* cspell:disable-file */
+/* webkit printing magic: print all background colors */
+html {
+	-webkit-print-color-adjust: exact;
+}
+* {
+	box-sizing: border-box;
+	-webkit-print-color-adjust: exact;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+}
+@media only screen {
+	body {
+		margin: 2em auto;
+		max-width: 900px;
+		color: rgb(55, 53, 47);
+	}
+}
+
+body {
+	line-height: 1.5;
+	white-space: pre-wrap;
+}
+
+a,
+a.visited {
+	color: inherit;
+	text-decoration: underline;
+}
+
+.pdf-relative-link-path {
+	font-size: 80%;
+	color: #444;
+}
+
+h1,
+h2,
+h3 {
+	letter-spacing: -0.01em;
+	line-height: 1.2;
+	font-weight: 600;
+	margin-bottom: 0;
+}
+
+/* Override strong tags inside headings to maintain consistent weight */
+h1 strong,
+h2 strong,
+h3 strong {
+	font-weight: 600;
+}
+
+.page-title {
+	font-size: 2.5rem;
+	font-weight: 700;
+	margin-top: 0;
+	margin-bottom: 0.75em;
+}
+
+h1 {
+	font-size: 1.875rem;
+	margin-top: 1.875rem;
+}
+
+h2 {
+	font-size: 1.5rem;
+	margin-top: 1.5rem;
+}
+
+h3 {
+	font-size: 1.25rem;
+	margin-top: 1.25rem;
+}
+
+.source {
+	border: 1px solid #ddd;
+	border-radius: 3px;
+	padding: 1.5em;
+	word-break: break-all;
+}
+
+.callout {
+	border-radius: 10px;
+	padding: 1rem;
+}
+
+/* For default-background callouts, render the border outline. */
+.callout.block-color-default_background {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+figure {
+	margin: 1.25em 0;
+	page-break-inside: avoid;
+}
+
+/*
+ * Toggles and callouts hold arbitrary content, so they can easily be taller
+ * than a page. They must stay breakable: avoiding breaks inside them makes
+ * Chromium push the whole block onto the next page, which leaves the previous
+ * page mostly empty before every long toggle.
+ */
+details,
+aside {
+	margin: 1.25em 0;
+}
+
+/* Keep a toggle's title on the same page as the start of its content. */
+summary {
+	page-break-after: avoid;
+	break-after: avoid;
+}
+
+/*
+ * Toggle headings render as <h1/h2/h3 style="display:inline-block"> inside
+ * <summary>. Without this reset, the heading's margin-top pushes it below the
+ * ::marker (▼), so the triangle and the title appear on separate lines.
+ */
+summary h1,
+summary h2,
+summary h3,
+summary h4 {
+	margin-top: 0;
+}
+
+figcaption {
+	opacity: 0.5;
+	font-size: 85%;
+	margin-top: 0.5em;
+}
+
+mark {
+	background-color: transparent;
+}
+
+.indented {
+	padding-left: 1.5em;
+}
+
+hr {
+	background: transparent;
+	display: block;
+	width: 100%;
+	height: 1px;
+	visibility: visible;
+	border: none;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+img {
+	max-width: 100%;
+}
+
+@media only print {
+	img {
+		max-height: 100vh;
+		object-fit: contain;
+	}
+
+	table.collection-content {
+		width: 100%;
+		table-layout: fixed;
+	}
+
+	table.collection-content th,
+	table.collection-content td {
+		overflow-wrap: anywhere;
+	}
+
+	table.collection-content td > .user,
+	table.collection-content td > time {
+		white-space: pre-wrap;
+	}
+}
+
+@page {
+	margin: 1in;
+}
+
+.collection-content-wrapper {
+	overflow-x: auto;
+}
+
+@media only print {
+	.collection-content-wrapper {
+		overflow-x: visible;
+	}
+}
+
+.collection-content {
+	font-size: 0.875rem;
+}
+
+.collection-content td {
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.column-list {
+	display: flex;
+	gap: 46px;
+}
+
+.column {
+	min-width: 0;
+	overflow: hidden;
+}
+
+.column > *:first-child {
+	margin-top: 0;
+}
+
+.table_of_contents-item {
+	display: block;
+	font-size: 0.875rem;
+	line-height: 1.3;
+	padding-inline: 0.125rem;
+	padding-block: 0.375rem;
+}
+
+.table_of_contents-indent-1 {
+	margin-left: 1.5rem;
+}
+
+.table_of_contents-indent-2 {
+	margin-left: 3rem;
+}
+
+.table_of_contents-indent-3 {
+	margin-left: 4.5rem;
+}
+
+.table_of_contents-link {
+	text-decoration: none;
+	opacity: 0.7;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.18);
+}
+
+table,
+th,
+td {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+table {
+	border-collapse: collapse;
+	border-left: none;
+	border-right: none;
+}
+
+th,
+td {
+	font-weight: normal;
+	padding: 0.25em 0.5em;
+	line-height: 1.5;
+	min-height: 1.5em;
+	text-align: left;
+}
+
+th {
+	color: rgba(55, 53, 47, 0.6);
+}
+
+ol,
+ul {
+	margin: 0;
+	margin-block-start: 0.6em;
+	margin-block-end: 0.6em;
+}
+
+li > ol:first-child,
+li > ul:first-child {
+	margin-block-start: 0.6em;
+}
+
+ul > li {
+	list-style: disc;
+}
+
+ul.to-do-list {
+	padding-inline-start: 0;
+}
+
+ul.to-do-list > li {
+	list-style: none;
+}
+
+.to-do-children-checked {
+	text-decoration: line-through;
+	opacity: 0.375;
+}
+
+ul.toggle > li {
+	list-style: none;
+}
+
+ul {
+	padding-inline-start: 1.7em;
+}
+
+ul > li {
+	padding-left: 0.1em;
+}
+
+ol {
+	padding-inline-start: 1.6em;
+}
+
+ol.numbered-list.numbered-list-digits-2 {
+	padding-inline-start: 2em;
+}
+
+ol.numbered-list.numbered-list-digits-3plus {
+	padding-inline-start: 2.4em;
+}
+
+ol > li {
+	padding-left: 0.2em;
+}
+
+.mono ol {
+	padding-inline-start: 2em;
+}
+
+.mono ol > li {
+	text-indent: -0.4em;
+}
+
+.toggle {
+	padding-inline-start: 0em;
+	list-style-type: none;
+}
+
+/* Indent toggle children */
+.toggle > li > details {
+	padding-left: 1.7em;
+}
+
+.toggle > li > details > summary {
+	margin-left: -1.1em;
+}
+
+.selected-value {
+	display: inline-block;
+	padding: 0 0.5em;
+	background: rgba(206, 205, 202, 0.5);
+	border-radius: 3px;
+	margin-right: 0.5em;
+	margin-top: 0.3em;
+	margin-bottom: 0.3em;
+	white-space: nowrap;
+}
+
+.collection-title {
+	display: inline-block;
+	margin-right: 1em;
+}
+
+.page-description {
+	margin-bottom: 2em;
+}
+
+.simple-table {
+	margin-top: 1em;
+	font-size: 0.875rem;
+	empty-cells: show;
+}
+.simple-table td {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table th {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table-header-color {
+	background: rgb(247, 246, 243);
+	color: black;
+}
+.simple-table-header {
+	font-weight: 500;
+}
+
+time {
+	opacity: 0.5;
+}
+
+.icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	max-width: 1.2em;
+	max-height: 1.2em;
+	text-decoration: none;
+	vertical-align: text-bottom;
+	margin-right: 0.5em;
+}
+
+/*
+ * Render emoji icons using a ::before pseudo-element to keep the glyph
+ * out of the DOM textContent traversal. This avoids double-rendering icons
+ * in callouts and page titles.
+ * NOTE(slim/html-export-pseudo-icons): I can't tagref this because it will
+ * flag as a duplicate tag after codegen.
+ */
+.icon[data-emoji]::before {
+	content: attr(data-emoji);
+}
+
+img.icon {
+	border-radius: 3px;
+}
+
+.callout img.notion-static-icon {
+	width: 1em;
+	height: 1em;
+}
+
+.callout p {
+	margin: 0;
+}
+
+.callout h1,
+.callout h2,
+.callout h3 {
+	margin: 0 0 0.6rem;
+}
+
+.user-icon {
+	width: 1.5em;
+	height: 1.5em;
+	border-radius: 100%;
+	margin-right: 0.5rem;
+}
+
+.user-icon-inner {
+	font-size: 0.8em;
+}
+
+.text-icon {
+	border: 1px solid #000;
+	text-align: center;
+}
+
+.page-cover-image {
+	display: block;
+	object-fit: cover;
+	width: 100%;
+	max-height: 30vh;
+}
+
+.page-header-icon {
+	font-size: 3rem;
+	margin-bottom: 1rem;
+}
+
+.page-header-icon-with-cover {
+	margin-top: -0.72em;
+	margin-left: 0.07em;
+}
+
+.page-header-icon img {
+	border-radius: 3px;
+}
+
+.link-to-page {
+	margin: 1em 0;
+	padding: 0;
+	border: none;
+	font-weight: 500;
+}
+
+p > .user {
+	opacity: 0.5;
+}
+
+td > .user,
+td > time {
+	white-space: nowrap;
+}
+
+input[type="checkbox"] {
+	margin-right: 0.4em;
+	vertical-align: middle;
+}
+
+p {
+	margin-top: 0.5em;
+	margin-bottom: 0.5em;
+}
+
+.image {
+	border: none;
+	margin: 1.5em 0;
+	padding: 0;
+	border-radius: 0;
+	text-align: center;
+}
+
+.code,
+code {
+	background: rgba(135, 131, 120, 0.15);
+	border-radius: 3px;
+	padding: 0.2em 0.4em;
+	border-radius: 3px;
+	font-size: 85%;
+	tab-size: 2;
+}
+
+code {
+	color: #eb5757;
+}
+
+.code {
+	padding: 1.5em 1em;
+}
+
+.code-wrap {
+	white-space: pre-wrap;
+	word-break: break-all;
+}
+
+.code > code {
+	background: none;
+	padding: 0;
+	font-size: 100%;
+	color: inherit;
+}
+
+blockquote {
+	font-size: 1em;
+	margin: 1em 0;
+	padding-left: 1em;
+	border-left: 3px solid rgb(55, 53, 47);
+}
+
+blockquote.quote-large {
+	font-size: 1.25em;
+}
+
+.bookmark {
+	text-decoration: none;
+	max-height: 8em;
+	padding: 0;
+	display: flex;
+	width: 100%;
+	align-items: stretch;
+}
+
+.bookmark-title {
+	font-size: 0.85em;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	height: 1.75em;
+	white-space: nowrap;
+}
+
+.bookmark-text {
+	display: flex;
+	flex-direction: column;
+}
+
+.bookmark-info {
+	flex: 4 1 180px;
+	padding: 12px 14px 14px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+}
+
+.bookmark-image {
+	width: 33%;
+	flex: 1 1 180px;
+	display: block;
+	position: relative;
+	object-fit: cover;
+	border-radius: 1px;
+}
+
+.bookmark-description {
+	color: rgba(55, 53, 47, 0.6);
+	font-size: 0.75em;
+	overflow: hidden;
+	max-height: 4.5em;
+	word-break: break-word;
+}
+
+.bookmark-href {
+	font-size: 0.75em;
+	margin-top: 0.25em;
+}
+
+.tab {
+	margin: 1.25em 0;
+	padding-inline: 1rem;
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+.sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol"; }
+.code { font-family: "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace; }
+.serif { font-family: Lyon-Text, Georgia, ui-serif, serif; }
+.mono { font-family: iawriter-mono, Nitti, Menlo, Courier, monospace; }
+.pdf .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK JP'; }
+.pdf:lang(zh-CN) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK SC'; }
+.pdf:lang(zh-TW) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK TC'; }
+.pdf:lang(ko-KR) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK KR'; }
+.pdf .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.pdf .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK JP'; }
+.pdf:lang(zh-CN) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK SC'; }
+.pdf:lang(zh-TW) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK TC'; }
+.pdf:lang(ko-KR) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK KR'; }
+.pdf .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.highlight-default {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.highlight-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.highlight-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.highlight-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.highlight-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.highlight-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.highlight-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.highlight-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.highlight-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.highlight-default_background {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray_background {
+	background: rgba(42, 28, 0, 0.07);
+}
+.highlight-brown_background {
+	background: rgba(139, 46, 0, 0.086);
+}
+.highlight-orange_background {
+	background: rgba(224, 101, 1, 0.129);
+}
+.highlight-yellow_background {
+	background: rgba(211, 168, 0, 0.137);
+}
+.highlight-teal_background {
+	background: rgba(0, 100, 45, 0.09);
+}
+.highlight-blue_background {
+	background: rgba(0, 124, 215, 0.094);
+}
+.highlight-purple_background {
+	background: rgba(102, 0, 178, 0.078);
+}
+.highlight-pink_background {
+	background: rgba(197, 0, 93, 0.086);
+}
+.highlight-red_background {
+	background: rgba(223, 22, 0, 0.094);
+}
+.block-color-default {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.block-color-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.block-color-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.block-color-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.block-color-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.block-color-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.block-color-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.block-color-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.block-color-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.block-color-default_background {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray_background {
+	background: rgba(240, 239, 237, 1);
+}
+.block-color-brown_background {
+	background: rgba(245, 237, 233, 1);
+}
+.block-color-orange_background {
+	background: rgba(251, 235, 222, 1);
+}
+.block-color-yellow_background {
+	background: rgba(249, 243, 220, 1);
+}
+.block-color-teal_background {
+	background: rgba(232, 241, 236, 1);
+}
+.block-color-blue_background {
+	background: rgba(229, 242, 252, 1);
+}
+.block-color-purple_background {
+	background: rgba(243, 235, 249, 1);
+}
+.block-color-pink_background {
+	background: rgba(250, 233, 241, 1);
+}
+.block-color-red_background {
+	background: rgba(252, 233, 231, 1);
+}
+.select-value-color-default { background-color: rgba(42, 28, 0, 0.07); }
+.select-value-color-gray { background-color: rgba(28, 19, 1, 0.11); }
+.select-value-color-brown { background-color: rgba(127, 51, 0, 0.156); }
+.select-value-color-orange { background-color: rgba(196, 88, 0, 0.203); }
+.select-value-color-yellow { background-color: rgba(209, 156, 0, 0.282); }
+.select-value-color-green { background-color: rgba(0, 96, 38, 0.156); }
+.select-value-color-blue { background-color: rgba(0, 118, 217, 0.203); }
+.select-value-color-purple { background-color: rgba(92, 0, 163, 0.141); }
+.select-value-color-pink { background-color: rgba(183, 0, 78, 0.152); }
+.select-value-color-red { background-color: rgba(206, 24, 0, 0.164); }
+
+.checkbox {
+	display: inline-flex;
+	vertical-align: text-bottom;
+	width: 16;
+	height: 16;
+	background-size: 16px;
+	margin-left: 2px;
+	margin-right: 5px;
+}
+
+.checkbox-on {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%2358A9D7%22%2F%3E%0A%3Cpath%20d%3D%22M6.71429%2012.2852L14%204.9995L12.7143%203.71436L6.71429%209.71378L3.28571%206.2831L2%207.57092L6.71429%2012.2852Z%22%20fill%3D%22white%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+
+.checkbox-off {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20x%3D%220.75%22%20y%3D%220.75%22%20width%3D%2214.5%22%20height%3D%2214.5%22%20fill%3D%22white%22%20stroke%3D%22%2336352F%22%20stroke-width%3D%221.5%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+	
+</style><style>@import url('https://cdn.jsdelivr.net/npm/katex@0.16.25/dist/katex-swap.min.css')</style></head><body><article id="3bdbba43-67d7-80f9-8add-d8ffc6e8d5f7" class="page sans"><header><h1 class="page-title" dir="auto"><strong>Demo说明和设计文档</strong></h1><p class="page-description" dir="auto"></p></header><div class="page-body"><h2 id="3bdbba43-67d7-8069-b746-f129ab052e69" class="block-color-yellow_background" data-notion-highlight="yellow_background" dir="auto"><strong>实现简介</strong></h2><p id="3bdbba43-67d7-80c2-85ad-fa3ef7872b65" class="" dir="auto">项目基于 Unreal Engine 5.6 开发，采用 C++ 构建核心Gameplay Ability System（GAS）逻辑，主要定义了基于生命值等数值的广播事件，自定义了attribute set的数据集，和使用元数据和execution calculation进行数据计算。</p><h3 id="3bdbba43-67d7-8038-ada0-c43cb1badeb4" class="" dir="auto"><strong>战斗系统设定</strong></h3><p id="3bdbba43-67d7-800d-bede-e920fbd5afa9" class="" dir="auto">阿泽琳的设计基于二次元 ARPG 游戏切换角色的战斗。游戏采用多人小队编组，玩家在战斗中可进行实时角色切换，通过不同角色之间的配合完成增强削弱、输出、控制与提供和消耗资源的衔接。</p><p id="3bdbba43-67d7-80e8-a058-c2bef80bb40b" class="" dir="auto">战斗操作由基础攻击、闪避、切换角色、特殊技能（主动技能）与终结技能等模块构成。玩家需要在应对敌人攻击的同时，通过闪避、切换与技能不断造成伤害并积累优势，在合适时机集中释放高伤害技能完成爆发。此外防御行为（如闪避与支援）也是战斗节奏的重要组成部分，可转化为反击与输出机会。</p><p id="3bdbba43-67d7-805b-bfb1-c0e08851eb16" class="" dir="auto">在上述战斗框架下，角色设计需要同时服务于操作手感、机制参与与队伍协同。阿泽琳即是在这一系统中构建的一名以输出、叠层机制与残影协同为核心的角色，在以即时动作为核心的二次元 ARPG 中具有一定持续输出能力，很强的爆发能力和后台辅助能力。</p><h3 id="3c3bba43-67d7-8041-b5f7-ef40850253b5" class="" dir="auto"><strong>战斗设计亮点</strong></h3><ul id="3c3bba43-67d7-80c1-bfd0-efa60d3dcac7" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>有趣的战斗设计与体验</strong>：角色以技能或完美闪避召唤幻影、叠层、爆发结算结算的战斗体验。玩家能体验到闪避的直观收益，召唤【幻影】同步释放技能的视觉记忆点，用【幻影】获得后台能力并且延续【风蚀】Dot的策略性，用E技能冲刺调整自己和分身的位置（并且所有分身冲向敌人的效果也很酷），还能通过DoT 的持续叠加与终极技能Q获得直接的大数字的反馈。</li></ul><ul id="3c3bba43-67d7-801d-ab75-e74f371d0df6" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>契合二次元切人 ARPG 的战斗逻辑</strong>：兼顾一定前台站场能力与后台伤害能力。角色在前台拥有高机动性与快速启动能力；在后台则能通过【幻影】继承攻击延迟【风蚀】持续时间，持续提供毒伤压制与协同补伤，适配小队速切与协同出击的玩法逻辑。</li></ul><ul id="3c3bba43-67d7-80dc-aa70-f02bd6b310cf" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>手感与战斗体验优化</strong>：<ul id="3c3bba43-67d7-80b9-b28f-de04039af244" class="bulleted-list" dir="auto"><li style="list-style-type:circle"><strong>角色性能与操作流畅度</strong>：<ul id="3c3bba43-67d7-80e8-8b82-f41cb7fc247c" class="bulleted-list" dir="auto"><li style="list-style-type:square"><strong>攻击目标吸附</strong>：比起直接锁定视角，demo中是让攻击可以自动锁定范围内的敌人，而角色可以自由移动。</li></ul><ul id="3c3bba43-67d7-8030-a7da-c3904cc12f32" class="bulleted-list" dir="auto"><li style="list-style-type:square"><strong>输入缓存系统</strong>，角色如果连续点击鼠标左键，会能记录一次攻击。</li></ul><ul id="3c3bba43-67d7-80ee-ba2d-e0dfb4ac223b" class="bulleted-list" dir="auto"><li style="list-style-type:square"><strong>灵活的取消机制</strong>，攻击的前摇、攻击和后摇都可以闪避取消攻击，让玩家的攻击行为没有顾虑。</li></ul></li></ul><ul id="3c3bba43-67d7-80c7-bb83-d571498b3463" class="bulleted-list" dir="auto"><li style="list-style-type:circle"><strong>闪避机制的显性正向收益</strong>：闪避期间赋予完整无敌帧，且完美闪避能即时召唤【幻影】协同输出，将出色的防御行为转化为直观的输出收益。</li></ul><ul id="3c3bba43-67d7-800e-986d-c9ec34a140f5" class="bulleted-list" dir="auto"><li style="list-style-type:circle"><strong>打击感塑造</strong>：通过打击动作吸附让动作更加自然，用受击动作、音效、打击特效、镜头震动、技能拉远的设计和制作，强化攻击命中质感。</li></ul><ul id="3c3bba43-67d7-80ce-a13a-eab59371ace3" class="bulleted-list" dir="auto"><li style="list-style-type:circle"><strong>分层任务网络HTN思路的敌人设计</strong>：敌人基于分层任务网络的思路搭建，能够根据战局距离与阶段选择行为，再在行为里选择招式。</li></ul></li></ul><h2 id="3bdbba43-67d7-8045-9a2e-ef066822e3ac" class="block-color-yellow_background" data-notion-highlight="yellow_background" dir="auto"><strong>A.操作说明和实现的技能：</strong></h2><h3 id="3c3bba43-67d7-8019-8abe-f6f17fb1ff83" class="block-color-blue_background" data-notion-highlight="blue_background" dir="auto">战斗系统</h3><p id="3c3bba43-67d7-80b7-9b20-ee1445b921f7" class="" dir="auto">Demo里有两个关卡，一个是与木桩战斗，一个是和简单的会追逐角色并且攻击的战斗。通过机关可以选择想要的关卡。</p><ul id="3bdbba43-67d7-801e-b4cd-e8015860f7b4" class="bulleted-list" dir="auto"><li style="list-style-type:disc">wasd控制移动，鼠标移动控制摄像头转动。</li></ul><ul id="3bdbba43-67d7-806c-9f01-fb35d25c42bb" class="bulleted-list" dir="auto"><li style="list-style-type:disc">鼠标左键进行至多四段的普通攻击【风蚀】</li></ul><ul id="3bdbba43-67d7-80e7-83fa-dd6c972403e5" class="bulleted-list" dir="auto"><li style="list-style-type:disc">鼠标右键闪避，当闪避成功规避伤害时视为完美闪避，召唤【幻影】</li></ul><ul id="3bdbba43-67d7-80d7-b095-f22eb7b043a8" class="bulleted-list" dir="auto"><li style="list-style-type:disc">e使用主动技能，冲向敌人并攻击穿过目标，所有【幻影】模仿行为并调整位置，添加【风蚀】</li></ul><ul id="3bdbba43-67d7-8024-af32-dfb2d7ad71fb" class="bulleted-list" dir="auto"><li style="list-style-type:disc">q使用终极技能，对范围内敌人造成高额伤害，消耗其身上的【风蚀】层数造成高额伤害</li></ul><p id="3bdbba43-67d7-80ac-9f92-d1315608f5fc" class="" dir="auto">切换角色相关的技能没有实现。</p><h2 id="3bdbba43-67d7-8073-be26-f0ee8522946b" class="block-color-yellow_background" data-notion-highlight="yellow_background" dir="auto"><strong>B. 角色&amp;怪物的技能设定</strong></h2><h3 id="3bdbba43-67d7-8038-bce0-c89495769e98" class="block-color-blue_background" data-notion-highlight="blue_background" dir="auto">玩家角色</h3><p id="3bdbba43-67d7-8070-b994-f8b5f2cc735f" class="" dir="auto">玩家角色阿泽琳是一名灵活的近战战士，攻击会施加侵蚀的力量，闪避和技能召唤幻影协同攻击，通过闪避召唤【幻影】和【风蚀】力量不断压制敌人。她的分身会持续发动远程攻击，而本体可以通过终极技能消耗和兑现【风蚀】的累积层数为高额伤害。</p><h3 id="3bdbba43-67d7-80a3-8781-df8d8ddc04c0" class="block-color-blue_background" data-notion-highlight="blue_background" dir="auto"><mark class="highlight-blue_background" data-notion-highlight="blue_background"><strong>战斗特点和风格</strong></mark></h3><p id="3bdbba43-67d7-8016-95c5-ee2f936c235f" class="" dir="auto">定位：召唤幻影协同攻击，持续叠层，爆发结算，在实装版本具有顶级的后台伤害能力，具有可用的前台站场输出能力，但不是顶尖。</p><p id="3bdbba43-67d7-803c-8203-f2cb78f1b86a" class="" dir="auto">输出方式：通过攻击与技能叠加【风蚀】层数，利用幻影持续累积层数并且造成毒伤，最终通过终极技能（q）进行集中引爆</p><p id="3bdbba43-67d7-80d2-97b1-d589536e8fab" class="" dir="auto"><strong>战斗特点：</strong></p><p id="3bdbba43-67d7-801e-86c5-fa28eeb5139b" class="" dir="auto">闪避与支援行为召唤幻影，参与输出和【风蚀】的累积。</p><p id="3bdbba43-67d7-80f1-8a2a-efc00deadb51" class="" dir="auto">角色在前台的攻击和技能造成伤害并且添加【风蚀】，叠层和伤害成长更快。【幻影】提供角色处于后台时仍然可以累积和延长【风蚀】持续时间，不断造成伤害，提供后台能力。</p><p id="3bdbba43-67d7-80d1-85e9-e3538d176fd2" class="" dir="auto">叠高层数可以通过终极技能（q）打出很大的数字，并且在前台该角色循环和启动会更快。</p><p id="3bdbba43-67d7-8096-a206-f1472852dc78" class="" dir="auto"><strong>角色限制：</strong></p><p id="3bdbba43-67d7-80f2-b13c-d84a9124bfb6" class="" dir="auto">靠闪避和支援启动，主动性略低。</p><p id="3bdbba43-67d7-80ce-9592-db12df9c688e" class="" dir="auto">叠层需要启动和出伤的时间，多阶段boss会清空累积【风蚀】</p><h3 id="3bdbba43-67d7-809c-85bd-c58dd55518fc" class="block-color-yellow_background" data-notion-highlight="yellow_background" dir="auto"><mark class="highlight-yellow_background" data-notion-highlight="yellow_background"><strong>战斗技能</strong></mark></h3><h4 id="3bdbba43-67d7-8039-82ae-f135a9c945b1" class="block-color-blue_background" data-notion-highlight="blue_background" dir="auto"><mark class="highlight-blue_background" data-notion-highlight="blue_background"><strong>特质：风沙侵蚀（被动技能）</strong></mark></h4><p id="3bdbba43-67d7-8073-8b29-ef9e5e3bc860" class="" dir="auto">普通攻击添加<strong>【风蚀】层数</strong>持续造成伤害，持续8秒，添加新的【风蚀】会延长之前的【风蚀】持续时间，（【幻影】分身也可以延长持续时间）</p><p id="3bdbba43-67d7-8053-8e50-fd0904e6358a" class="" dir="auto">每层风蚀持续造成周期性伤害，每秒造成等于阿泽琳攻击力的4%，无法触发暴击，不计算增伤，防御和抗性，层数可叠加（50层上限）</p><figure id="3c4bba43-67d7-80c8-91a9-c88255e0fba8" dir="ltr"><div class="source"><a href="Dot.mp4">attachment:e0d6036e-a42c-4eaa-b2bb-b393390de716:Dot.mp4</a></div></figure><p id="3bdbba43-67d7-80cf-bc2a-d13ca6db3cbd" class="" dir="auto">被终极技能消耗时：立即根据dot层数结算剩余伤害，按满额剩余时间的一半计算（4秒），并且根据层数提升终极技能伤害</p><p id="3bdbba43-67d7-8083-b3c2-e2f59be23c0a" class="" dir="auto"><strong>【幻影】（辅助攻击）</strong></p><p id="3bdbba43-67d7-802b-a5ca-ddf24bfe91f0" class="" dir="auto">角色通过特定行为生成时间残影：<strong>【幻影】</strong>持续存在一段时间（8秒）,不会被攻击，不承受伤害。自动对目标进行普通攻击（范围5米），可模仿角色的主动技能（E技能）</p><figure id="3c4bba43-67d7-80f7-847e-eb7b0c85c40e" dir="ltr"><div class="source"><a href="ShadowAA.mp4">attachment:d6fe00bc-3dae-4c1e-8c71-bd7aa911a5eb:ShadowAA.mp4</a></div></figure><p id="3bdbba43-67d7-80a9-b34d-c4054c694e15" class="" dir="auto">普通攻击：以较低倍率（20%）造成伤害和叠加【风蚀】</p><p id="3bdbba43-67d7-8088-835b-f5e9731af2b8" class="" dir="auto">模仿技能：同步执行E技能的冲刺动作（20%伤害与50%【风蚀】层树）</p><h4 id="3bdbba43-67d7-8084-88dd-d2dd18fba4b6" class="block-color-blue_background" data-notion-highlight="blue_background" dir="auto"><mark class="highlight-blue_background" data-notion-highlight="blue_background"><strong>普通攻击</strong></mark></h4><p id="3bdbba43-67d7-8066-a8f2-e99789496516" class="" dir="auto">向前方进行最多四段攻击，每段攻击造成伤害，并叠加1层【风蚀】</p><p id="3bdbba43-67d7-8035-bbe3-f824d35857fb" class="" dir="auto">最后一段额外叠加3层【风蚀】，伤害：80%/100%/150%/180%</p><p id="3bdbba43-67d7-80c3-9c8d-c703615d6969" class="" dir="auto">完成一套普通攻击的时间是5秒，【幻影】在完成最后一段普通攻击后需要3秒才能再次开始普通攻击。前三段普通攻击可以被闪避和主动技能（e）打断。</p><figure id="3c4bba43-67d7-8007-b6f3-df8c227cc43f" dir="ltr"><div class="source"><a href="aa.mp4">attachment:b0b7cfc7-4840-4adc-94b6-268a70a4b0fe:aa.mp4</a></div></figure><h4 id="3bdbba43-67d7-8074-ba9b-d5bdfceed52f" class="block-color-blue_background" data-notion-highlight="blue_background" dir="auto"><mark class="highlight-blue_background" data-notion-highlight="blue_background"><strong>闪避</strong></mark></h4><p id="3bdbba43-67d7-807e-adb2-c422a6eeb84d" class="" dir="auto">向后空翻快速位移闪避，施放期间无敌，可触发极限闪避，闪避可以打断普通攻击</p><h4 id="3bdbba43-67d7-8022-8a2e-ec5f96dbcd68" class="block-color-blue_background" data-notion-highlight="blue_background" dir="auto"><mark class="highlight-blue_background" data-notion-highlight="blue_background"><strong>完美闪避</strong></mark></h4><p id="3bdbba43-67d7-8016-9f86-e0720d674236" class="" dir="auto">触发极限闪避后发动，在原位置生成一个<strong>【幻影】</strong>，<strong>【幻影】</strong>自动攻击当前目标。该效果冷却时间5秒</p><figure id="3c4bba43-67d7-8002-bc18-c0b322db505a" dir="ltr"><div class="source"><a href="%E5%AE%8C%E7%BE%8E%E9%97%AA%E9%81%BF.mp4">attachment:43c8081f-5a29-44ab-a820-76a9b54d6e9c:完美闪避.mp4</a></div></figure><h4 id="3bdbba43-67d7-808a-92e0-ecc595512f47" class="block-color-blue_background" data-notion-highlight="blue_background" dir="auto"><mark class="highlight-blue_background" data-notion-highlight="blue_background"><strong>主动技能（E）：流沙穿行 冷却时间7秒</strong></mark></h4><p id="3bdbba43-67d7-8048-bc64-edcad6b2049d" class="" dir="auto">召唤一个<strong>【幻影】</strong>，并化作流沙冲向并穿过目标，期间免疫伤害和负面效果，造成300%伤害，叠加5层【风蚀】</p><figure id="3c4bba43-67d7-8085-8a81-ca5cff2f285c" dir="ltr"><div class="source"><a href="EDash.mp4">attachment:81b28404-13e5-4d5e-bb30-d2c024496119:EDash.mp4</a></div></figure><p id="3bdbba43-67d7-80a7-aaf2-c554f5c7dd8a" class="" dir="auto">
+</p><p id="3bdbba43-67d7-8027-a248-e1e69fa9633b" class="" dir="auto">调整自身站位至目标另一侧。所有<strong>【幻影】</strong>同步执行该冲刺行为，并且添加50%的【风蚀】层数。</p><figure id="3bfbba43-67d7-809a-91ad-d7c91f848afd" class="image" data-notion-image="e%E6%8A%80%E8%83%BD%E6%BC%94%E7%A4%BA.png" dir="ltr"><a href="e%E6%8A%80%E8%83%BD%E6%BC%94%E7%A4%BA.png"><img style="width:480px" src="e%E6%8A%80%E8%83%BD%E6%BC%94%E7%A4%BA.png"/></a></figure><p id="3bdbba43-67d7-807c-80c6-e664dbab16ff" class="" dir="auto">位移期间获得无敌，并主动召唤<strong>【幻影】，</strong>统一<strong>【幻影】</strong>位置让它们可以攻击到敌人（以应对高机动敌人）。</p><figure id="3c4bba43-67d7-80d6-b97d-eed8b843b11b" dir="ltr"><div class="source"><a href="E%E5%85%A8%E6%99%AF.mp4">attachment:7e96ed7d-4c24-4312-98ad-c22399933996:E全景.mp4</a></div></figure><h4 id="3bdbba43-67d7-8054-b009-d9e790327bc5" class="block-color-blue_background" data-notion-highlight="blue_background" dir="auto"><mark class="highlight-blue_background" data-notion-highlight="blue_background"><strong>切换特殊支援：特提斯守护者</strong></mark></h4><p id="3bdbba43-67d7-8044-8435-d9ee430d2962" class="" dir="auto">队友被击飞时可以触发：</p><p id="3bdbba43-67d7-80c6-8e39-c1bab19a3146" class="" dir="auto">切换登场，对目标造成高额伤害，叠加5层【风蚀】，并且在原地生成一个<strong>【幻影】</strong></p><p id="3bdbba43-67d7-800b-a6b5-dc82071057db" class="" dir="auto">技能期间无敌</p><h4 id="3bdbba43-67d7-804d-8217-c4fc678cda13" class="block-color-blue_background" data-notion-highlight="blue_background" dir="auto"><mark class="highlight-blue_background" data-notion-highlight="blue_background"><strong>终极技能（Q）：时蚀瓦解 CD: 15s</strong></mark></h4><p id="3bdbba43-67d7-80d5-9ff7-cb5ed18ad569" class="" dir="auto">释放时间能量，对范围内敌人造成400%伤害：</p><p id="3bdbba43-67d7-800c-bb0f-f38c2ea38225" class="" dir="auto">根据目标当前【风蚀】层数提升伤害，10/20/40层额外造成%20/%50/%120伤害。</p><p id="3bdbba43-67d7-8035-8fa2-e81761c5b130" class="" dir="auto">消耗并且清空所有风蚀层数，额外造成高额伤害，按照当前层数计算，4秒为持续时间。</p><figure id="3c4bba43-67d7-8053-8816-ffc42e6f9de9" dir="ltr"><div class="source"><a href="Ult.mp4">attachment:30104af0-c2d7-4dcc-8681-c3133512e663:Ult.mp4</a></div></figure><p id="3bdbba43-67d7-800e-90b6-ca29d2d5fee3" class="" dir="auto"><strong>计算方式示例：</strong></p><p id="3bdbba43-67d7-80e8-acc5-e556be9a644c" class="" dir="auto">假设使用终极技能时是50层【风蚀】，造成的伤害：（1+120%）*（400%+4*50*4%）=2640%</p><p id="3bdbba43-67d7-800a-8baa-f421439cac4e" class="" dir="auto">20层：（1+50%）*（400%+4*20*4%）=1080%；</p><p id="3bdbba43-67d7-8017-8782-d487f43e1d09" class="" dir="auto">10层：（1+20%）*（400%+4*10*4%）=672%</p><div id="3c4bba43-67d7-800b-8077-f77af3442899" class="column-list" data-notion-column-list="" dir="auto"><div id="3c4bba43-67d7-80dd-b5b0-eaa6c2c2a2d0" style="width:50%" class="column" data-notion-column-ratio="0.5" dir="auto"><p id="3bdbba43-67d7-8002-9c96-c3fa353ffd2c" class="" dir="auto">怪物受击的视觉效果概念。范围内受到影响的敌人根据敌人体型在身上出现沙漏代表时光流转，然后受击。</p></div><div id="3c4bba43-67d7-8029-a4b5-f2fe9a830aa2" style="width:50%" class="column" data-notion-column-ratio="0.5" dir="auto"><figure id="3c4bba43-67d7-8071-a14d-fe9d65de1d8d" dir="ltr"><div class="source"><a href="%E6%80%AA%E7%89%A9%E8%A1%B0%E8%80%81.mp4">attachment:3cf1af57-fa5b-4e84-ba3b-0e38de1dd743:怪物衰老.mp4</a></div></figure></div></div><h3 id="3bdbba43-67d7-80d3-b840-c854215f330c" class="block-color-blue_background" data-notion-highlight="blue_background" dir="auto"><mark class="highlight-blue_background" data-notion-highlight="blue_background"><strong>敌人——审判者</strong></mark></h3><p id="3bdbba43-67d7-8035-98ce-e7489cb7ea55" class="" dir="auto">审判者是一名经过机械强化的精锐战士。与阿泽琳不同，他并不将个体生命视为最重要的事物。在他看来，世界正在不断遭受灾害与毁灭，而有限的资源与脆弱的生命无法让所有人存活。与其试图保护一切，不如主动筛选、淘汰与进化。因此，他认为牺牲、竞争与适应并非残酷，而是生命存续的必要过程；而阿泽琳所坚持的守护与怜悯，则只是延缓淘汰的到来。</p><figure id="3c4bba43-67d7-80f6-864c-c88221d89a28" class="image" data-notion-image="%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE_2026-08-22_025942.png" dir="ltr"><a href="%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE_2026-08-22_025942.png"><img style="width:657.3792114257812px" src="%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE_2026-08-22_025942.png"/></a></figure><p id="3bdbba43-67d7-8071-a564-ef4d8d2a2557" class="" dir="auto">敌人的设计是根据玩家的角色能力进行出题，考验玩家并且给予奖励和反馈。玩家主要通过走位和闪避能力进行躲避获得输出窗口，并且在阿泽琳的角色设计中，更加强化闪避获得的收益。敌人具有两个阶段，一阶段敌人表现兼具力量和敏捷。审判者损失一半血量后进入二阶段，变得疯狂，攻击威力大连段长较难躲避，更加鼓励完美闪避后输出更高。</p><p id="3bdbba43-67d7-808d-9a04-d1be5d9314cc" class="" dir="auto">此外，敌人每次攻击循环会进行两次<strong>普通攻击</strong>，然后进入威胁大的但在攻击后露出破绽的<strong>重击</strong></p><h3 id="3bdbba43-67d7-8036-bad4-feec6c8c20c0" class="block-color-blue_background" data-notion-highlight="blue_background" dir="auto"><mark class="highlight-blue_background" data-notion-highlight="blue_background"><strong>攻击技能</strong></mark></h3><h4 id="3bdbba43-67d7-80d6-8305-f1be3d259b7b" class="" dir="auto">一阶段技能</h4><p id="3bfbba43-67d7-805d-bc84-edf49390fe9d" class="" dir="auto">长距离普通攻击：后跳法术攻击    向后跳开并且使用法术在角色脚下生成攻击法阵</p><figure id="3c4bba43-67d7-80ed-b196-e1bc39bd24c8" dir="ltr"><div class="source"><a href="%E5%90%8E%E8%B7%B3%E6%B3%95%E6%9C%AF%E6%94%BB%E5%87%BB.mp4">attachment:cba4b2c7-3f0a-48d1-a9d7-74cdb3cf050b:后跳法术攻击.mp4</a></div></figure><p id="3bdbba43-67d7-8077-82fc-f256d1747a32" class="" dir="auto">近距离普通攻击：攻击跳回     进行一次斩击后后跳拉开距离</p><figure id="3c4bba43-67d7-808a-b239-cb16769180d7" dir="ltr"><div class="source"><a href="%E5%90%8E%E8%B7%B3%E6%94%BB%E5%87%BB.mp4">attachment:3edff088-d7c1-45ea-af7e-dd130fdf0145:后跳攻击.mp4</a></div></figure><p id="3bfbba43-67d7-8055-a9fa-cd7fed7d1411" class="" dir="auto">长距离普通攻击：冲刺攻击     玩家距离远的时候使用，贴身不会使用</p><figure id="3c4bba43-67d7-809c-9bf0-e201994af991" dir="ltr"><div class="source"><a href="%E9%95%BF%E8%B7%9D%E7%A6%BB%E5%86%B2%E5%88%BA%E6%94%BB%E5%87%BB.mp4">attachment:e66aa736-ae41-47ad-b2f0-c9ff94f4c013:长距离冲刺攻击.mp4</a></div></figure><p id="3bdbba43-67d7-805c-b7fa-d55e28c8951d" class="" dir="auto">重击：近战连续斩击     进行一系列的连续斩击，随后露出破绽，若被攻击则进入2秒眩晕</p><figure id="3c4bba43-67d7-8031-ba29-ff3a3772f65f" dir="ltr"><div class="source"><a href="%E8%BF%9E%E7%BB%AD%E8%BF%91%E6%88%98.mp4">attachment:dc0d0198-e435-4a36-91e6-f73da7ab9c59:连续近战.mp4</a></div></figure><h4 id="3bdbba43-67d7-8048-bc32-e1741f71e6da" class="" dir="auto">二阶段技能，进入二阶段后解锁</h4><p id="3bdbba43-67d7-802e-9f92-fa02b2209442" class="" dir="auto">进入二阶段后攻击更加疯狂，攻击间隔简短，威力增大，并且攻击动作特效更加充足</p><p id="3bdbba43-67d7-802d-a7f1-f2a483a501cd" class="" dir="auto">近距离普通攻击：近战斩击      进行连续两次的快速斩击</p><figure id="3c4bba43-67d7-80c7-a847-d35c66b2dea4" dir="ltr"><div class="source"><a href="%E8%BF%91%E6%88%98%E6%96%A9%E5%87%BB.mp4">attachment:70784f3b-7d9f-467f-87ba-54e0c88d5f90:近战斩击.mp4</a></div></figure><p id="3bdbba43-67d7-8019-937e-c292c4075180" class="" dir="auto">重击：冲刺连续斩击     冲刺并同时进行一系列的连续斩击，随后露出破绽，若被攻击则进入2秒眩晕</p><figure id="3c4bba43-67d7-800d-b908-c3985ede50ad" dir="ltr"><div class="source"><a href="%E5%86%B2%E5%88%BA%E8%BF%9E%E5%87%BB.mp4">attachment:49cf5eac-2466-4dc8-bc39-1e8a69cc31e1:冲刺连击.mp4</a></div></figure><h3 id="3bfbba43-67d7-8053-9c14-dddc4ca50e54" class="block-color-blue_background" data-notion-highlight="blue_background" dir="auto">敌人AI逻辑</h3><p id="3bfbba43-67d7-8033-afec-c200a52128af" class="" dir="auto">敌人ai采取HTN分层网络的思路，根据玩家距离位置和boss状态进行决策，再在决策范围内设置一定参数，带有一定随机性的选择行为</p><p id="3bfbba43-67d7-8039-bad9-e5fb7b94aef2" class="" dir="auto">一阶段时，敌人是冷静克制的机甲士兵，根据玩家的距离选择近距离或远距离的攻击能力，并且每三次攻击进行一次高威力但会有破绽的重击。并且在结束眩晕后，敌人会后跳拉开距离。</p><p id="3bfbba43-67d7-80ed-a00e-e0897c3eba7d" class="" dir="auto">二阶段，敌人学会了额外两个更加疯狂的攻击方式，并且攻击性更强，体现在攻击间隔短，更加倾向于靠近玩家并且攻击，且每两次攻击使用一个高威力但会暴露弱点可以被击晕的技能。（66%释放长距离冲刺而不是靠近些的远程）</p><ul id="3bfbba43-67d7-80d0-9088-cc29d66f035c" class="bulleted-list" dir="auto"><li style="list-style-type:disc">一阶段<ul id="3bfbba43-67d7-8024-b24a-cd09d4f43d4d" class="bulleted-list" dir="auto"><li style="list-style-type:circle">远距离<ul id="3bfbba43-67d7-8081-8edb-eeaeb4a84a72" class="bulleted-list" dir="auto"><li style="list-style-type:square">长距离普通攻击：后跳法术攻击（50%）</li></ul><ul id="3bfbba43-67d7-803f-b0a3-df99f3878377" class="bulleted-list" dir="auto"><li style="list-style-type:square">长距离普通攻击：冲刺攻击 （50%）</li></ul></li></ul><ul id="3bfbba43-67d7-80bd-8fd8-d5c7c28f4fe5" class="bulleted-list" dir="auto"><li style="list-style-type:circle">近距离<ul id="3bfbba43-67d7-800e-b1a8-c562b572a94d" class="bulleted-list" dir="auto"><li style="list-style-type:square">近距离普通攻击：攻击跳回（100%）</li></ul></li></ul><ul id="3bfbba43-67d7-80dc-97d9-d2f1992145af" class="bulleted-list" dir="auto"><li style="list-style-type:circle">重击（每三次攻击）<ul id="3bfbba43-67d7-8008-97a1-c34cc05e4630" class="bulleted-list" dir="auto"><li style="list-style-type:square">重击：近战连续斩击（100%）</li></ul></li></ul></li></ul><ul id="3bfbba43-67d7-8053-88b4-d70b0479d194" class="bulleted-list" dir="auto"><li style="list-style-type:disc">二阶段<ul id="3bfbba43-67d7-807c-b4d7-cdc4621e4695" class="bulleted-list" dir="auto"><li style="list-style-type:circle">远距离<ul id="3bfbba43-67d7-8082-8e52-c0eea30c476f" class="bulleted-list" dir="auto"><li style="list-style-type:square">长距离普通攻击：后跳法术攻击（25%）</li></ul><ul id="3bfbba43-67d7-8019-8dce-d8349c220778" class="bulleted-list" dir="auto"><li style="list-style-type:square">长距离普通攻击：冲刺攻击 （75%）</li></ul></li></ul><ul id="3bfbba43-67d7-8029-a3aa-f41cd0f0b1b8" class="bulleted-list" dir="auto"><li style="list-style-type:circle">近距离<ul id="3bfbba43-67d7-804c-9caf-d9309cb5a094" class="bulleted-list" dir="auto"><li style="list-style-type:square">近距离普通攻击：攻击跳回（20%）</li></ul><ul id="3bfbba43-67d7-80ff-b33d-cbbbd90b713b" class="bulleted-list" dir="auto"><li style="list-style-type:square">近距离普通攻击：近战斩击 （80%）</li></ul></li></ul><ul id="3bfbba43-67d7-808d-a40a-ebca42096f9c" class="bulleted-list" dir="auto"><li style="list-style-type:circle">重击（每二次攻击，由距离情况决定使用）<ul id="3bfbba43-67d7-8014-8c23-c43fc6f23edd" class="bulleted-list" dir="auto"><li style="list-style-type:square">重击：近战连续斩击（100%）</li></ul><ul id="3bfbba43-67d7-8058-ad1d-db4f468c48b8" class="bulleted-list" dir="auto"><li style="list-style-type:square">重击：冲刺连续斩击  （100%）</li></ul></li></ul></li></ul><h2 id="3bdbba43-67d7-80e8-9be0-ec5219a550c4" class="block-color-yellow_background" data-notion-highlight="yellow_background" dir="auto"><strong>C. 战斗的背景设定和攻略</strong></h2><p id="3bdbba43-67d7-805a-b66b-f9a1917b9e45" class="" dir="auto"><strong>战斗攻略</strong></p><p id="3bdbba43-67d7-80d2-9fb5-c174a597d309" class="" dir="auto">尽量用闪避方式躲避攻击以召唤【幻影】增加输出</p><p id="3bdbba43-67d7-80b1-a2eb-c5c4783ff941" class="" dir="auto">终极技能消耗【风蚀】会降低长期伤害，但是消耗【风蚀】重新叠层收益会更高</p><p id="3bdbba43-67d7-80e3-8cf7-e9a1deeb3c3b" class="" dir="auto">主动技能的冲刺会让所有【幻影】模仿冲刺动作，可以调整【幻影】位置重新能攻击到敌人</p><p id="3bdbba43-67d7-803d-aefd-c99fac36170f" class="" dir="auto">审判者每三次攻击会露出破绽（二阶段变成两次），攻击将使其进入眩晕状态</p><p id="3bdbba43-67d7-8073-8756-e70c37cdef6d" class="" dir="auto">审判者在切换状态后会清空【风蚀】层数，因此最好在进入二阶段前消耗</p><h2 id="3bdbba43-67d7-8038-a11e-ca366d722684" class="block-color-yellow_background" data-notion-highlight="yellow_background" dir="auto"><strong>D.Demo中有设计但未能实现的内容</strong></h2><p id="3bdbba43-67d7-80ea-ab9d-d9b0a8e2a806" class="" dir="auto"><strong>切换角色相关机制未实现</strong></p><p id="3bdbba43-67d7-806e-a0bf-d0f10018b8c3" class="" dir="auto">需求文档和原设计中包含切换角色相关的机制，在设计文档中也完成了设计，但切换角色相关功能系统未在demo中展现。</p><p id="3bdbba43-67d7-803b-9b39-d651da18afbc" class="" dir="auto"><strong>数值计算进行了简化</strong></p><p id="3bdbba43-67d7-80c5-9fce-f53823a5975b" class="" dir="auto">在设计和策略类问题中，已对伤害结构进行过较为精确的建模与计算验证。但在Demo实现中，由于计算精度与开发限制，缺乏完整敌人体系与切换系统支撑，并且缺少上述的切换角色相关的核心技能，因此对数值进行了简化处理，未完全还原设计中的计算逻辑。</p><p id="3bdbba43-67d7-8012-91d1-ca0ff5eddc12" class="" dir="auto"><strong>美术资源与表现限制</strong></p><p id="3bdbba43-67d7-8087-ae1b-d3718f0cd41b" class="" dir="auto">当前Demo中存在一些的美术表现和资源的问题：部分动作不符合表现，特效资源来源不统一，风格与质量存在不一致。此外，未制作终极技能（q）和开场终场以及转阶段专属动画演出，缺少一些相机相关的优化。并且ai的行为基于分层任务网络，实际情况中根据每种情况，boss应该可以有多种完成特定目标的攻击动作，需要更加多样化的攻击技能和表现。另外boss转阶段的过场、角色终极技能的动画等非常需要表现力、塑造记忆点的功能也没有实现。</p><p id="3bdbba43-67d7-8085-96e9-c6d4c8b74130" class="" dir="auto">这些问题影响了角色最终战斗体验的完整呈现，尤其是对终极技能（q）这一核心爽点的表达。</p><p id="3c4bba43-67d7-805b-9744-fb389b7cd650" class="" dir="auto"><strong>距离匹配</strong></p><p id="3c4bba43-67d7-8027-a2a2-d1744d350d62" class="" dir="auto">进一步优化动作和表现，可以通过距离匹配方法改善角色启动与转向时的滑冰问题，提升移动与脚步贴合品质。</p><h2 id="3bdbba43-67d7-8000-a4d7-cbff97bb02cd" class="block-color-yellow_background" data-notion-highlight="yellow_background" dir="auto"><strong>E.代码功能和美术资源备注</strong></h2><p id="3bdbba43-67d7-80e8-a63d-f149db28ae7e" class="" dir="auto">战斗系统框架是我基于 Gameplay Ability System（GAS）搭建，并在此基础上进行了模块化设计与扩展，C++代码部分使用ai辅助。</p><p id="3bdbba43-67d7-808d-a206-cbf232ac8143" class="" dir="auto">当前demo有以下核心功能：</p><ul id="3bdbba43-67d7-80f1-af1a-c3277b27877a" class="bulleted-list" dir="auto"><li style="list-style-type:disc">技能释放与资源消耗管理</li></ul><ul id="3bdbba43-67d7-8027-8586-c2202194ee8d" class="bulleted-list" dir="auto"><li style="list-style-type:disc">基于 Execution Calculation 的数值计算体系，伤害减伤等计算</li></ul><ul id="3bdbba43-67d7-8030-b944-c6093cb9c9cc" class="bulleted-list" dir="auto"><li style="list-style-type:disc">基于 Gameplay Tag 的技能限制与打断机制，监听事件和数值变化</li></ul><ul id="3bdbba43-67d7-8034-8d3c-eec20faaef9c" class="bulleted-list" dir="auto"><li style="list-style-type:disc">连招系统设计与实现</li></ul><ul id="3c3bba43-67d7-8090-bb04-e18fafc278ef" class="bulleted-list" dir="auto"><li style="list-style-type:disc">动作的输入缓存与动作吸附</li></ul><ul id="3c3bba43-67d7-80d9-b241-e82163522f19" class="bulleted-list" dir="auto"><li style="list-style-type:disc">距离匹配优化动作和转向的滑冰问题</li></ul><ul id="3bdbba43-67d7-8001-b710-c76121262b22" class="bulleted-list" dir="auto"><li style="list-style-type:disc">技能伤害，【风蚀】毒伤，冷却以及对应数值的UI显示</li></ul><ul id="3bdbba43-67d7-80c7-9f0c-e604d76848b1" class="bulleted-list" dir="auto"><li style="list-style-type:disc">各功能在 Character、Component、Gameplay Ability（GA）、Gameplay Effect（GE）等模块中的职责划分与协同</li></ul><p id="3bdbba43-67d7-8097-9821-e2c4c068e813" class="" dir="auto">这些功能是我自己完成，具体结构和设计实现在：<a href="http://github.com/xxsKyrreZLX/GasFrame">github.com/xxsKyrreZLX/GasFrame</a></p><p id="3bdbba43-67d7-80a3-a257-d3383e921c28" class="" dir="auto">在内容资源方面：</p><ul id="3bdbba43-67d7-8086-9b95-fae0ccd8462c" class="bulleted-list" dir="auto"><li style="list-style-type:disc">角色模型与部分特效资源来源于公开网络素材</li></ul><ul id="3bdbba43-67d7-8085-8aa6-fa1579c30404" class="bulleted-list" dir="auto"><li style="list-style-type:disc">E 技能粒子特效和刀光打击是我自己独立实现，其余特效基本来自网络</li></ul><h2 id="3c3bba43-67d7-8082-8e3f-cf4a83e8a684" class="block-color-yellow_background" data-notion-highlight="yellow_background" dir="auto">F.AI</h2><p id="3c3bba43-67d7-805c-afec-db09ac778ba1" class="" dir="auto">AI用于辅助C++项目的代码编写，主要涉及玩家角色和技能类的代码，监听等。</p></div></article><span class="sans" style="font-size:14px;padding-top:2em"></span></body></html>
