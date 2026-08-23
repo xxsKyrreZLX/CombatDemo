@@ -1,3 +1,0 @@
-*.pdb filter=lfs diff=lfs merge=lfs -text
-Mythos/Binaries/Win64/Mythos-Win64-DebugGame.exe filter=lfs diff=lfs merge=lfs -text
-Mythos/Content/Paks/Mythos-Windows.ucas filter=lfs diff=lfs merge=lfs -text
